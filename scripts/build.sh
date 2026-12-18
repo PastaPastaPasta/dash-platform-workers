@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds rust/ into dist/wasm/ and checks the gzipped module fits the Workers Free plan.
 #
-#   PLATFORM_DIR=~/src/platform scripts/build.sh   # build against a local dashpay/platform checkout
+#   PLATFORM_DIR=~/src/platform scripts/build.sh   # build against a local checkout of the pinned platform branch
 #   MAX_GZIP_BYTES=...                             # size gate, default 2.8 MiB
 set -euo pipefail
 

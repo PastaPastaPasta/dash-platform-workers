@@ -26,7 +26,7 @@ does not fit the Free plan and needs workarounds even on Paid:
 - **Size.** evo-sdk uploads at about 7 MB gzipped; the Free plan allows 3 MiB. Every exported
   wasm-bindgen function keeps its code alive, so feature flags cannot shrink it enough. This
   package builds a curated surface on `dash-sdk` (the Rust SDK) behind one exported entry
-  point, at about 1.8 MB gzipped.
+  point, at about 2.8 MB gzipped.
 - **Reaching evonodes.** Workers' `fetch()` refuses bare-IP URLs (error 1003), and evonodes are
   addressed by IP. Their certificates carry the IP, so this package sends DAPI's gRPC-web over a
   TLS socket (`cloudflare:sockets`) instead; see [`src/ip-fetch.js`](src/ip-fetch.js).
@@ -89,7 +89,7 @@ and `llvm-ar` that can target wasm32 (on macOS: `brew install llvm`), `protoc`,
 
 ```sh
 scripts/build.sh                                  # writes dist/wasm, fails above 2.8 MiB gzipped
-PLATFORM_DIR=~/src/platform scripts/build.sh      # against a local dashpay/platform checkout
+PLATFORM_DIR=~/src/platform scripts/build.sh      # against a local checkout of the pinned platform branch
 npm test
 ```
 
