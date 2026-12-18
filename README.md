@@ -33,7 +33,9 @@ does not fit the Free plan and needs workarounds even on Paid:
 - **CPU.** One BLS signature check costs about 20 ms of CPU in a Worker. Proved responses from
   the same block share a signature, and the Platform fix that checks it once
   ([dashpay/platform#5610](https://github.com/dashpay/platform/pull/5610)) brings a warm proved
-  query to 3–10 ms of CPU. Until it merges, this package builds against that branch.
+  query to 3–10 ms of CPU. Until it merges, this package builds against a port of it onto the
+  latest Platform release, on the `perf/proof-verifier-signature-cache-v<version>` branch of
+  [PastaPastaPasta/platform](https://github.com/PastaPastaPasta/platform).
 
 ## API
 

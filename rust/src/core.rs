@@ -15,7 +15,6 @@ use dash_sdk::dpp::bincode;
 use dash_sdk::dpp::dashcore::blockdata::script::Builder;
 use dash_sdk::dpp::dashcore::consensus::{deserialize, serialize};
 use dash_sdk::dpp::dashcore::ecdsa::Signature;
-use dash_sdk::dpp::dashcore::hashes::Hash;
 use dash_sdk::dpp::dashcore::sighash::SighashCache;
 use dash_sdk::dpp::dashcore::transaction::special_transaction::asset_lock::AssetLockPayload;
 use dash_sdk::dpp::dashcore::transaction::special_transaction::TransactionPayload;

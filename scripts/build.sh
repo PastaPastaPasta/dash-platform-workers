@@ -15,7 +15,7 @@ if [[ -n "${PLATFORM_DIR:-}" ]]; then
   cp "$root/rust/Cargo.lock" "$root/rust/Cargo.lock.committed"
   trap 'mv "$root/rust/Cargo.lock.committed" "$root/rust/Cargo.lock"' EXIT
   for crate in dash-sdk:rs-sdk rs-sdk-trusted-context-provider:rs-sdk-trusted-context-provider simple-signer:simple-signer; do
-    cargo_args+=(--config "patch.'https://github.com/dashpay/platform'.${crate%%:*}.path='$PLATFORM_DIR/packages/${crate#*:}'")
+    cargo_args+=(--config "patch.'https://github.com/PastaPastaPasta/platform'.${crate%%:*}.path='$PLATFORM_DIR/packages/${crate#*:}'")
   done
 fi
 
@@ -30,7 +30,7 @@ cargo "${cargo_args[@]}"
 target_dir="${CARGO_TARGET_DIR:-$root/rust/target}"
 wasm-bindgen --target web --out-dir "$out" --out-name dash_platform \
   "$target_dir/wasm32-unknown-unknown/release/dash_platform_workers.wasm"
-wasm-opt --strip-producers -Oz --enable-bulk-memory --enable-nontrapping-float-to-int \
+wasm-opt --strip-producers -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd \
   "$out/dash_platform_bg.wasm" -o "$out/dash_platform_bg.wasm"
 
 gzip_bytes="$(gzip -9c "$out/dash_platform_bg.wasm" | wc -c | tr -d ' ')"
