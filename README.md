@@ -102,10 +102,11 @@ npm test
   every post. A redirect rule on the site's zone sends only link-preview crawlers to `/_embed/…`,
   where a small `router` Worker answers with the post's author, text and avatar; a `cards` Worker
   reads them from Platform behind a service binding. People never touch a Worker. The rule, a
-  Cloudflare single redirect (302, preserve query string):
+  Cloudflare single redirect (302, preserve query string) on the site's zone, here for yap.pr
+  (the yappr.thepasta.org mirror's has its own host):
 
   ```
-  When: (http.host eq "yappr.thepasta.org"
+  When: (http.host eq "yap.pr"
          and (starts_with(http.request.uri.path, "/post") or starts_with(http.request.uri.path, "/user"))
          and (lower(http.user_agent) contains "discordbot" or lower(http.user_agent) contains "slackbot"
               or lower(http.user_agent) contains "twitterbot" or lower(http.user_agent) contains "facebookexternalhit"
@@ -115,4 +116,14 @@ npm test
   Then: dynamic redirect to concat("/_embed", http.request.uri.path)
   ```
 
-  Deploy `cards` first, then `router`.
+  Both Workers read Yappr's mainnet release; their ids come from its `.env.mainnet`. Merging
+  deploys nothing. After `scripts/build.sh`, deploy by hand, `cards` first, to the Cloudflare
+  account that holds the site's zone, and add the rule last:
+
+  ```sh
+  (cd examples/yappr-embeds/cards && npx wrangler@4 deploy)
+  (cd examples/yappr-embeds/router && npx wrangler@4 deploy --env yap-pr)
+  ```
+
+  The mirror's router is `--env thepasta`; deploy to its account only once the mirror serves the
+  mainnet build.

@@ -53,7 +53,7 @@ export default {
 async function cardFor(kind, id, contract, env) {
   const dash = await DashPlatform.connect({ network: env.NETWORK });
   if (kind === 'user') {
-    const who = await author(dash, env, id);
+    const who = await author(dash, env, contract, id);
     if (!who.known) return null;
     return {
       type: 'profile',
@@ -69,10 +69,11 @@ async function cardFor(kind, id, contract, env) {
     dash.documents.get(contract, 'reply', id),
   ]);
   const doc = post ?? reply;
-  if (!doc) return null;
-  const who = await author(dash, env, doc.$ownerId);
+  // A post its author deleted stays on Platform, blank and without `live`.
+  if (!doc?.live) return null;
+  const who = await author(dash, env, contract, doc.$ownerId);
   // Media of private or sensitive posts is not pushed into chats; the author's avatar stands in.
-  const media = doc.sensitive || doc.encryptedContent ? null : directUrl(doc.mediaUrl, env);
+  const media = doc.sensitive || doc.encryptedContent ? null : directUrl(firstImage(doc), env);
   return {
     type: 'article',
     title: reply ? `${who.title} replied` : who.title,
@@ -84,26 +85,28 @@ async function cardFor(kind, id, contract, env) {
   };
 }
 
-/** Display name, username and avatar of an identity, each falling back when absent. */
-async function author(dash, env, identityId) {
-  const [names, profiles] = await Promise.all([
-    dash.dpns.usernames(identityId, { limit: 1 }).catch(() => []),
+/**
+ * Display name, username, bio and avatar of an identity, each falling back when absent. The name,
+ * bio and picture are its DashPay profile's; `yapprProfile` can hold an avatar for Yappr alone, and
+ * marks adult profiles, whose bio and avatar stay out of chats. A failed read of it throws, so that
+ * mark is never missed.
+ */
+async function author(dash, env, contract, identityId) {
+  const ownedBy = (dataContractId, documentTypeName) =>
     dash.documents
-      .query({
-        dataContractId: env.PROFILE_CONTRACT,
-        documentTypeName: 'profile',
-        where: [['$ownerId', '==', identityId]],
-        limit: 1,
-      })
-      .catch(() => []),
+      .query({ dataContractId, documentTypeName, where: [['$ownerId', '==', identityId]], limit: 1 })
+      .then((docs) => docs[0]);
+  const [names, profile, extension] = await Promise.all([
+    dash.dpns.usernames(identityId, { limit: 1 }).catch(() => []),
+    ownedBy(env.PROFILE_CONTRACT, 'profile').catch(() => undefined),
+    ownedBy(contract, 'yapprProfile'),
   ]);
   const username = names[0]?.replace(/\.dash$/, '');
-  const profile = profiles[0];
   const name = profile?.displayName || username || `${identityId.slice(0, 8)}…`;
   return {
     title: username && username !== name ? `${name} (@${username})` : name,
-    bio: profile?.bio,
-    avatar: avatarUrl(profile?.avatar, identityId, env),
+    bio: extension?.nsfw ? 'Adult content. Open the profile on Yappr to view it.' : profile?.publicMessage,
+    avatar: avatarUrl(extension?.nsfw ? null : avatarField(profile?.avatarUrl, extension?.avatar), identityId, env),
     known: Boolean(profile || username),
   };
 }
@@ -115,6 +118,20 @@ function postText(doc) {
   const text = Array.from((doc.content ?? '').replace(/\s+/g, ' ').trim());
   if (!text.length) return 'A post on Yappr';
   return text.length > MAX_DESCRIPTION ? `${text.slice(0, MAX_DESCRIPTION - 1).join('')}…` : text.join('');
+}
+
+/**
+ * The avatar Yappr shows (its mergeV10ProfileRecords): one chosen for Yappr alone, which is an image
+ * or a recipe written style first, else DashPay's picture, else the recipe Yappr fills in.
+ */
+function avatarField(picture, own) {
+  return (own && /^(https?:\/\/|ipfs:\/\/|\{"style")/.test(own) ? own : picture) || own;
+}
+
+/** The first of a post's media that is not a video (`mediaKinds`: a byte per item, 1 for video). */
+function firstImage(doc) {
+  const kinds = atob(doc.mediaKinds ?? '');
+  return doc.mediaUrls?.find((_, i) => kinds.charCodeAt(i) !== 1);
 }
 
 /** The avatar Yappr would draw (its parseAvatarField), as a PNG DiceBear renders. */

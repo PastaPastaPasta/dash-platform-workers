@@ -6,8 +6,8 @@ compatibility_date = "2026-10-01"
 # link-preview crawlers to (see README). Here on workers.dev, for testing, previews link to yap.pr.
 [vars]
 SITE_ORIGIN = "https://yap.pr"
-# The social contract of the site's build (YAPPR_CONTRACT_ID in Yappr's lib/constants.ts on master).
-SOCIAL_CONTRACT = "EWR695MsqPUuW8EnTbYzD4KybNQD5n7CUDWydJYNg63F"
+# The social contract of the site's build (NEXT_PUBLIC_YAPPR_CONTRACT_ID in Yappr's .env.mainnet).
+SOCIAL_CONTRACT = "2rPUcHxGxY9mN3BmcWywUEBtjv6jHzet33dif2cXfhqG"
 
 [[services]]
 binding = "CARDS"
@@ -16,13 +16,28 @@ service = "yappr-cards"
 [observability]
 enabled = true
 
+# yap.pr: `wrangler deploy --env yap-pr`, with a token for the Cloudflare account that holds the
+# zone. `cards` must be deployed to that account too. Only /_embed/* runs a Worker.
+[env.yap-pr]
+workers_dev = false
+routes = [{ pattern = "yap.pr/_embed/*", zone_name = "yap.pr" }]
+# Environments don't inherit vars or services.
+vars = { SOCIAL_CONTRACT = "2rPUcHxGxY9mN3BmcWywUEBtjv6jHzet33dif2cXfhqG" }
+
+[[env.yap-pr.services]]
+binding = "CARDS"
+service = "yappr-cards"
+
+[env.yap-pr.observability]
+enabled = true
+
 # yappr.thepasta.org, the Cloudflare Pages mirror of yap.pr: `wrangler deploy --env thepasta`.
 # Only /_embed/* runs a Worker; previews link to the same host.
 [env.thepasta]
 workers_dev = false
 routes = [{ pattern = "yappr.thepasta.org/_embed/*", zone_name = "thepasta.org" }]
-# Environments don't inherit vars; the mirror serves the same master build as yap.pr.
-vars = { SOCIAL_CONTRACT = "EWR695MsqPUuW8EnTbYzD4KybNQD5n7CUDWydJYNg63F" }
+# The mirror must serve the mainnet build, as yap.pr does, for its links to get cards.
+vars = { SOCIAL_CONTRACT = "2rPUcHxGxY9mN3BmcWywUEBtjv6jHzet33dif2cXfhqG" }
 
 [[env.thepasta.services]]
 binding = "CARDS"
