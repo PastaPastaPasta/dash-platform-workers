@@ -5,12 +5,13 @@ compatibility_date = "2026-10-01"
 workers_dev = false
 
 [vars]
-NETWORK = "testnet"
-# Social contracts of the Yappr builds routed here, comma-separated. Yappr's master build
-# (yap.pr and its yappr.thepasta.org mirror) uses one; /staging, /beta and the other sub-path
-# deployments use others and aren't routed.
-SOCIAL_CONTRACTS = "EWR695MsqPUuW8EnTbYzD4KybNQD5n7CUDWydJYNg63F"
-PROFILE_CONTRACT = "FZSnZdKsLAuWxE7iZJq12eEz6xfGTgKPxK7uZJapTQxe"
+# The network and contract ids of Yappr's mainnet release (.env.mainnet in dashpay/yappr).
+NETWORK = "mainnet"
+# Social contracts of the Yappr builds routed here, comma-separated. yap.pr uses one; /staging,
+# /beta and the other sub-path deployments are testnet builds and aren't routed.
+SOCIAL_CONTRACTS = "2rPUcHxGxY9mN3BmcWywUEBtjv6jHzet33dif2cXfhqG"
+# DashPay, which holds the name, bio and picture of a profile.
+PROFILE_CONTRACT = "Bwr4WHCPz5rFVAD87RqTs3izo4zpzwsEdKPWUT1NS1C7"
 
 [observability]
 enabled = true
